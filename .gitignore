@@ -1,0 +1,19 @@
+# Node modules
+node_modules/
+
+# Database lokal
+database.db
+*.sqlite
+*.sql
+
+# Environment variables
+.env
+
+# Logs
+npm-debug.log
+yarn-debug.log
+yarn-error.log
+
+# OS file
+.DS_Store
+Thumbs.db
