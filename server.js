@@ -1,3 +1,4 @@
+require('dotenv').config();
 const express = require("express");
 const mysql = require("mysql2/promise");
 const cors = require("cors");
@@ -18,10 +19,10 @@ app.use(express.static(__dirname));
 
 // GANTI 4 NILAI INI DENGAN KREDENSIAL MYSQL ASLI ANDA
 const dbConfig = {
-    host: 'localhost', 
-    user: 'webapp', 
-    password: 'password123', 
-    database: 'tamu_db' 
+    host: process.env.DB_HOST,
+    user: process.env.DB_USER,
+    password: process.env.DB_PASS,
+    database: process.env.DB_NAME
 };
 
 let db;
