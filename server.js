@@ -19,8 +19,8 @@ app.use(express.static(__dirname));
 // GANTI 4 NILAI INI DENGAN KREDENSIAL MYSQL ASLI ANDA
 const dbConfig = {
     host: 'localhost', 
-    user: 'root', 
-    password: '', 
+    user: 'webapp', 
+    password: 'password123', 
     database: 'tamu_db' 
 };
 
@@ -122,6 +122,6 @@ app.get("/", (req, res) => {
 // ======================
 // SERVER START
 // ======================
-app.listen(3000, () => {
+app.listen(3000,"0.0.0.0", () => {
     console.log("Server running on http://localhost:3000");
 });
