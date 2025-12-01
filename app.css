@@ -25,6 +25,10 @@ label {
     align-items: center;
 }
 
+.container:hover {
+    transform: scale(1.02);
+}
+
 form input, form select, form button {
     width: 90%;
     margin-bottom: 10px;
