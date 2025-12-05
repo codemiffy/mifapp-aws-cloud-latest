@@ -3,6 +3,7 @@ const express = require("express");
 const mysql = require("mysql2/promise");
 const cors = require("cors");
 const path = require("path");
+const AWS = require('aws-sdk'); // <--- BARIS BARU: Import AWS SDK
 
 const app = express();
 app.use(cors());
@@ -14,22 +15,61 @@ app.use(express.static(__dirname));
 
 
 // ==============================================
-// KONFIGURASI DAN KONEKSI DATABASE MYSQL
+// KONFIGURASI DAN KONEKSI DATABASE MYSQL (BARU)
 // ==============================================
 
-// GANTI 4 NILAI INI DENGAN KREDENSIAL MYSQL ASLI ANDA
-const dbConfig = {
-    host: process.env.DB_HOST,
-    user: process.env.DB_USER,
-    password: process.env.DB_PASS,
-    database: process.env.DB_NAME
-};
+// Ambil ARN Secret dari variabel lingkungan
+const secretId = process.env.SECRET_ID; 
+const region = process.env.AWS_REGION || 'us-east-1';
+
+// Inisialisasi Secrets Manager Client
+const secretsManager = new AWS.SecretsManager({ region });
 
 let db;
+let dbConfig = {}; // Konfigurasi database akan diisi secara dinamis
+
+// Fungsi untuk mengambil kredensial dari Secrets Manager
+async function getDbCredentials() {
+    try {
+        console.log(`Mengambil kredensial untuk Secret ID: ${secretId}`);
+        
+        // Panggil Secrets Manager untuk mendapatkan nilai
+        const data = await secretsManager.getSecretValue({ SecretId: secretId }).promise();
+        
+        // Jika data berhasil diambil, parse string JSON-nya
+        if (data.SecretString) {
+            const secret = JSON.parse(data.SecretString);
+
+            // Isi dbConfig dengan nilai dari Secrets Manager
+            dbConfig = {
+                host: secret.host,
+                user: secret.username,
+                password: secret.password,
+                database: secret.dbname, 
+                port: secret.port || 3306 // Gunakan port default jika tidak ada
+            };
+            console.log("Kredensial database berhasil diambil dari Secrets Manager.");
+            return true;
+        }
+        return false;
+    } catch (err) {
+        // Ini adalah error kritis, kemungkinan masalah IAM Role atau ARN salah
+        console.error("CRITICAL: Gagal mengambil kredensial dari Secrets Manager (Periksa IAM Role & ARN Secret):", err.message);
+        process.exit(1); 
+    }
+}
+
 
 async function connectDB() {
+    // LANGKAH PENTING: Panggil fungsi pengambilan kredensial sebelum koneksi
+    const credentialsFetched = await getDbCredentials();
+    if (!credentialsFetched) {
+         // Jika gagal mengambil secret, proses akan dihentikan di dalam getDbCredentials
+         return; 
+    }
+    
     try {
-        // Buat koneksi ke database
+        // Buat koneksi ke database menggunakan dbConfig yang sudah diisi Secrets Manager
         db = await mysql.createConnection(dbConfig);
         console.log("MySQL Database connected successfully.");
 
@@ -53,7 +93,7 @@ connectDB();
 
 
 // ======================
-// CRUD API ENDPOINTS (Menggunakan ASYNC/AWAIT)
+// CRUD API ENDPOINTS (Tetap Sama)
 // ======================
 
 // GET semua tamu
