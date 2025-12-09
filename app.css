@@ -63,3 +63,9 @@ button.delete {
     border: none;
     padding: 5px 10px;
 }
+
+.barcode {
+    display: block;
+    margin: 20px auto;
+    width: 250px;      /* opsional, boleh disesuaikan */
+}
