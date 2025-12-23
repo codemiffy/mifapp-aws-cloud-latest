@@ -1,75 +1,128 @@
-body {
-    font-family: monospace;
-    background: bisque;
-    padding: 20px;
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap');
+
+* {
+    box-sizing: border-box;
 }
 
-h1, label{
-    color: white;
+body {
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #ffd6e8, #cce7ff);
+    padding: 30px;
+}
+
+/* Container Card */
+.container {
+    max-width: 550px;
+    margin: auto;
+    background: #ffffff;
+    padding: 25px;
+    border-radius: 20px;
+    box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    animation: pop 0.6s ease;
+}
+
+@keyframes pop {
+    from {
+        transform: scale(0.95);
+        opacity: 0;
+    }
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+h1 {
+    text-align: center;
+    color: #ff6fa7;
+    font-weight: 700;
+}
+
+/* Form */
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
 }
 
 label {
-    font-size: large;
+    color: #555;
+    font-size: 14px;
 }
 
-.container {
-    max-width: 500px;
-    margin: auto;
-    background: rgb(46, 58, 195);
-    padding: 20px;
-    border-radius: 10px;
-    box-shadow: 0 0 10px rgba(0, 0, 0, 0.7);
-    transition: 0.3s ease;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+input, select {
+    padding: 10px;
+    border-radius: 12px;
+    border: 2px solid #eee;
+    outline: none;
+    transition: 0.3s;
+    font-size: 14px;
 }
 
-.container:hover {
-    transform: scale(1.02);
+input:focus, select:focus {
+    border-color: #ff9acb;
+    box-shadow: 0 0 0 3px rgba(255,154,203,0.3);
 }
 
-form input, form select, form button {
-    width: 90%;
-    margin-bottom: 10px;
-    padding: 8px;
+/* Button */
+button {
+    background: linear-gradient(135deg, #ff9acb, #ff6fa7);
+    color: white;
+    border: none;
+    padding: 10px;
+    border-radius: 14px;
+    font-weight: 600;
+    transition: 0.3s;
 }
 
 button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(255,111,167,0.4);
     cursor: pointer;
-    box-shadow: 0 0 5px rgba(0, 0, 0, 0.4);
 }
 
+/* Table */
 table {
     width: 100%;
-    margin-top: 20px;
-    background: white;
-}
-td, th {
-    padding: 10px;
-    border-bottom: 1px solid #ddd;
+    border-collapse: collapse;
+    background: #fff5fb;
+    border-radius: 15px;
+    overflow: hidden;
 }
 
-button.edit {
-    background: orange;
+thead {
+    background: #ff9acb;
     color: white;
-    border: none;
-    padding: 5px 10px;
+}
+
+th, td {
+    padding: 12px;
+    text-align: center;
+    font-size: 14px;
+}
+
+tbody tr:nth-child(even) {
+    background: #ffe6f2;
+}
+
+/* Action Buttons */
+button.edit {
+    background: #ffc107;
+    border-radius: 8px;
+    padding: 5px 8px;
+    margin-right: 5px;
 }
 
 button.delete {
-    background: red;
-    color: white;
-    border: none;
-    padding: 5px 10px;
+    background: #ff4d6d;
+    border-radius: 8px;
+    padding: 5px 8px;
 }
 
-.barcode {
-    display: block;
-    margin: 20px auto;
-    width: 250px;      /* opsional, boleh disesuaikan */
-}
-
-#instanceInfo {
-    color: white;
+button.edit:hover,
+button.delete:hover {
+    opacity: 0.85;
 }
