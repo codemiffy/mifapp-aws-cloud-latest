@@ -30,6 +30,37 @@ const portApp = process.env.PORT || 3000;
 // Inisialisasi Secrets Manager Client
 const secretsManager = new AWS.SecretsManager({ region });
 
+// ===================================================================
+// INSTANCE INFO (UNTUK DEMO ALB + ASG)
+// ===================================================================
+
+const http = require("http");
+
+app.get("/api/instance-info", (req, res) => {
+    const options = {
+        host: "169.254.169.254",
+        path: "/latest/meta-data/instance-id",
+        timeout: 1000,
+    };
+
+    const request = http.get(options, (response) => {
+        let data = "";
+        response.on("data", chunk => data += chunk);
+        response.on("end", () => {
+            res.json({
+                instanceId: data.trim()
+            });
+        });
+    });
+
+    request.on("error", () => {
+        res.json({
+            instanceId: "unknown (not EC2)"
+        });
+    });
+});
+
+
 let db;
 let dbConfig = {}; 
 
@@ -84,7 +115,12 @@ async function connectDB() {
     
     // LANGKAH 2: Koneksi ke Database
     try {
-        db = await mysql.createConnection(dbConfig);
+        db = mysql.createPool({
+        ...dbConfig,
+        waitForConnections: true,
+        connectionLimit: 10,
+        queueLimit: 0
+        });
         console.log("MySQL Database connected successfully.");
 
         // LANGKAH 3: Buat tabel jika belum ada
@@ -106,7 +142,6 @@ async function connectDB() {
 
 // Inisialisasi koneksi saat server dimulai
 connectDB();
-
 
 // ===================================================================
 // CRUD API ENDPOINTS

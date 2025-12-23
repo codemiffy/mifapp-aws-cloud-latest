@@ -69,3 +69,7 @@ button.delete {
     margin: 20px auto;
     width: 250px;      /* opsional, boleh disesuaikan */
 }
+
+#instanceInfo {
+    color: white;
+}

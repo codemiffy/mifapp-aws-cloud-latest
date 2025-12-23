@@ -66,5 +66,20 @@ async function deleteGuest(id) {
     loadGuests();
 }
 
+async function loadInstanceInfo() {
+    try {
+        const res = await fetch("/api/instance-info");
+        const data = await res.json();
+        document.getElementById("instanceInfo").innerText =
+            "Dilayani oleh instance: " + data.instanceId;
+    } catch (err) {
+        document.getElementById("instanceInfo").innerText =
+            "Instance info tidak tersedia";
+    }
+}
+
+loadInstanceInfo();
+
+
 // Load awal
 loadGuests();
