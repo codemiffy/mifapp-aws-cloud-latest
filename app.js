@@ -1,85 +1,95 @@
-const API = "/api/guests";
+const table = document.getElementById("guestTable");
+const form = document.getElementById("guestForm");
+const submitBtn = document.getElementById("submitBtn");
+const guestIdInput = document.getElementById("guestId");
 
-async function loadGuests() {
-    const res = await fetch(API);
-    const data = await res.json();
-
-    const table = document.getElementById("guestTable");
-    table.innerHTML = "";
-
-    data.forEach(g => {
-        table.innerHTML += `
-            <tr>
-                <td>${g.nama}</td>
-                <td>${g.nik}</td>
-                <td>${g.gender}</td>
-                <td>
-                    <button class="edit" onclick="editGuest(${g.id}, '${g.nama}', '${g.nik}', '${g.gender}')">Edit</button>
-                    <button class="delete" onclick="deleteGuest(${g.id})">Hapus</button>
-                </td>
-            </tr>
-        `;
+// ======================
+// INSTANCE INFO
+// ======================
+fetch("/instance-info")
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById("instanceInfo").innerText =
+            "Dilayani oleh instance: " + data.instanceId;
+    })
+    .catch(() => {
+        document.getElementById("instanceInfo").innerText =
+            "Instance info tidak tersedia";
     });
+
+// ======================
+// LOAD DATA
+// ======================
+function loadGuests() {
+    fetch("/api/guests")
+        .then(res => res.json())
+        .then(data => {
+            table.innerHTML = "";
+
+            data.forEach(g => {
+                table.innerHTML += `
+                    <tr>
+                        <td>${g.nama}</td>
+                        <td>${g.nik}</td>
+                        <td>${g.gender}</td>
+                        <td>
+                            <button class="edit"
+                                onclick="editGuest(${g.id}, '${g.nama}', '${g.nik}', '${g.gender}')">
+                                Edit
+                            </button>
+                            <button class="delete"
+                                onclick="deleteGuest(${g.id})">
+                                Hapus
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+        });
 }
 
-document.getElementById("guestForm").addEventListener("submit", async (e) => {
+loadGuests();
+
+// ======================
+// SUBMIT FORM
+// ======================
+form.addEventListener("submit", e => {
     e.preventDefault();
 
-    const id = document.getElementById("guestId").value;
-    const nama = document.getElementById("nama").value;
-    const nik = document.getElementById("nik").value;
-    const gender = document.getElementById("gender").value;
+    const payload = {
+        nama: document.getElementById("nama").value,
+        nik: document.getElementById("nik").value,
+        gender: document.getElementById("gender").value
+    };
 
-    const payload = { nama, nik, gender };
+    const id = guestIdInput.value;
+    const method = id ? "PUT" : "POST";
+    const url = id ? `/api/guests/${id}` : "/api/guests";
 
-    if (id) {
-        // UPDATE
-        await fetch(`${API}/${id}`, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload)
-        });
-    } else {
-        // CREATE
-        await fetch(API, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload)
-        });
-    }
-
-    document.getElementById("guestForm").reset();
-    document.getElementById("submitBtn").innerText = "Tambah";
-    loadGuests();
+    fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+    }).then(() => {
+        form.reset();
+        guestIdInput.value = "";
+        submitBtn.innerText = "Tambah";
+        loadGuests();
+    });
 });
 
+// ======================
+// EDIT & DELETE
+// ======================
 function editGuest(id, nama, nik, gender) {
-    document.getElementById("guestId").value = id;
+    guestIdInput.value = id;
     document.getElementById("nama").value = nama;
     document.getElementById("nik").value = nik;
     document.getElementById("gender").value = gender;
-    document.getElementById("submitBtn").innerText = "Update";
+    submitBtn.innerText = "Update";
 }
 
-async function deleteGuest(id) {
-    await fetch(`${API}/${id}`, { method: "DELETE" });
-    loadGuests();
+function deleteGuest(id) {
+    fetch(`/api/guests/${id}`, { method: "DELETE" })
+        .then(() => loadGuests());
 }
-
-async function loadInstanceInfo() {
-    try {
-        const res = await fetch("/api/instance-info");
-        const data = await res.json();
-        document.getElementById("instanceInfo").innerText =
-            "Dilayani oleh instance: " + data.instanceId;
-    } catch (err) {
-        document.getElementById("instanceInfo").innerText =
-            "Instance info tidak tersedia";
-    }
-}
-
-loadInstanceInfo();
-
-
-// Load awal
-loadGuests();

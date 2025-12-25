@@ -9,8 +9,11 @@
 
 <div class="container">
     <h1>Daftar Tamu</h1>
-    <p id="instanceInfo" class="instance-info"></p>
 
+    <!-- INFO INSTANCE -->
+    <p id="instanceInfo">Memuat instance...</p>
+
+    <!-- FORM -->
     <form id="guestForm">
         <input type="hidden" id="guestId">
 
@@ -29,6 +32,7 @@
         <button type="submit" id="submitBtn">Tambah</button>
     </form>
 
+    <!-- TABEL -->
     <table>
         <thead>
             <tr>
@@ -38,9 +42,10 @@
                 <th>Aksi</th>
             </tr>
         </thead>
-        <tbody id="guestTable"></tbody>
+        <tbody id="guestTable">
+            <!-- DATA DARI app.js -->
+        </tbody>
     </table>
-
 </div>
 
 <script src="app.js"></script>
